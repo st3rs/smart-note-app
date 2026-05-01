@@ -12,6 +12,7 @@
 [![Android APK](https://img.shields.io/badge/Android-Download%20APK-3DDC84?style=flat-square&logo=android&logoColor=white)](SmartNote.apk)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![Claude AI](https://img.shields.io/badge/Powered%20by-Claude%20AI-orange?style=flat-square)](https://anthropic.com)
+[![GitHub stars](https://img.shields.io/github/stars/st3rs/smart-note-app?style=flat-square)](https://github.com/st3rs/smart-note-app/stargazers)
 
 <br/>
 
@@ -91,7 +92,7 @@
 Just open `index.html` in any modern browser — no installation needed.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/smart-note-app.git
+git clone https://github.com/st3rs/smart-note-app.git
 cd smart-note-app
 open index.html        # macOS
 start index.html       # Windows
@@ -227,7 +228,7 @@ smart-note-app/
 Pull requests are welcome! For major changes, please open an issue first.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/smart-note-app.git
+git clone https://github.com/st3rs/smart-note-app.git
 cd smart-note-app
 # Edit index.html — no build step needed
 # Open in browser to test
@@ -237,7 +238,7 @@ cd smart-note-app
 
 ## 📄 License
 
-MIT © 2026 Smart Note
+MIT © 2026 [ST3R Git](https://github.com/st3rs)
 
 ---
 
