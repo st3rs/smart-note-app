@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Smart Note</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg2);overflow:hidden}
+button{cursor:pointer;font-family:inherit}
+input,textarea,select{font-family:inherit}
+textarea{resize:none}
+
+/* ── Themes ── */
+:root{
+  --bg:#FBF8F3;--bg2:#F3EDE3;--surface:#FFFFFF;--border:#E8E0D0;
+  --text:#2C2416;--text2:#7A6E5F;--text3:#B0A090;
+  --accent:#8FAF8C;--accent2:#C4827A;--accent3:#D4935A;
+  --tag-bg:#EDF4EC;--tag-text:#4A7A47;
+  --shadow:rgba(44,36,22,.08);
+}
+.theme-rose{--bg:#FDF5F5;--bg2:#F5E8E8;--surface:#FFF;--border:#EDD8D8;--text:#2C1A1A;--text2:#7A5A5A;--text3:#B09090;--accent:#C4827A;--accent2:#E0A898;--accent3:#8FAF8C;--tag-bg:#FBF0EF;--tag-text:#9A4A42;--shadow:rgba(44,26,26,.08)}
+.theme-slate{--bg:#F0F0F5;--bg2:#E4E4EF;--surface:#FFF;--border:#D4D4E4;--text:#1A1A2C;--text2:#5A5A7A;--text3:#9090B0;--accent:#6B7AC4;--accent2:#9B8AC4;--accent3:#7AB4C4;--tag-bg:#EEF0FB;--tag-text:#3A4A9A;--shadow:rgba(26,26,44,.08)}
+.theme-forest{--bg:#F2F7F2;--bg2:#E4EFE4;--surface:#FFF;--border:#C8DFC8;--text:#162016;--text2:#466046;--text3:#88A888;--accent:#3A7D44;--accent2:#6AAB72;--accent3:#B5D4B9;--tag-bg:#E6F2E8;--tag-text:#2A5C32;--shadow:rgba(22,32,22,.08)}
+.theme-lavender{--bg:#F5F2FD;--bg2:#EDE8FA;--surface:#FFF;--border:#D8CEEF;--text:#1E1630;--text2:#6858A0;--text3:#A898C8;--accent:#7C5CBF;--accent2:#A688DC;--accent3:#C8B8EF;--tag-bg:#EDE8FA;--tag-text:#5040A0;--shadow:rgba(30,22,48,.08)}
+.theme-midnight{--bg:#12141C;--bg2:#1C1F2C;--surface:#20243A;--border:#2E3450;--text:#E8EAF6;--text2:#9098C0;--text3:#505878;--accent:#7C8FE0;--accent2:#A0AFE8;--accent3:#4A5898;--tag-bg:#1C2240;--tag-text:#9098C0;--shadow:rgba(0,0,0,.3)}
+.theme-peach{--bg:#FFF6F0;--bg2:#FDEADA;--surface:#FFF;--border:#F0D4BC;--text:#2C1A08;--text2:#8A5830;--text3:#C09070;--accent:#D4793A;--accent2:#E8A07A;--accent3:#F0C8A0;--tag-bg:#FEF0E4;--tag-text:#A04820;--shadow:rgba(44,26,8,.08)}
+.theme-ocean{--bg:#F0F8FC;--bg2:#E0EFF8;--surface:#FFF;--border:#C0DFF0;--text:#0A1E2C;--text2:#3A6A88;--text3:#7AAAC0;--accent:#2887AF;--accent2:#50AACC;--accent3:#A0D0E8;--tag-bg:#E0F0F8;--tag-text:#1A5A7A;--shadow:rgba(10,30,44,.08)}
+.theme-mocha{--bg:#1C1410;--bg2:#261C14;--surface:#2E2018;--border:#4A3428;--text:#F0E8D8;--text2:#C0A888;--text3:#806848;--accent:#C8905A;--accent2:#DEB080;--accent3:#806040;--tag-bg:#382418;--tag-text:#C8905A;--shadow:rgba(0,0,0,.3)}
+.theme-sakura{--bg:#FFF8FB;--bg2:#FCEEF5;--surface:#FFF;--border:#F0D4E4;--text:#2A1020;--text2:#8A4870;--text3:#C090A8;--accent:#C05888;--accent2:#E080A8;--accent3:#F0B8D0;--tag-bg:#FCE8F2;--tag-text:#A03868;--shadow:rgba(42,16,32,.08)}
+.theme-lemon{--bg:#FDFEF0;--bg2:#F8FCE0;--surface:#FFF;--border:#E4EFB0;--text:#1E2008;--text2:#686820;--text3:#A8A848;--accent:#8A9818;--accent2:#AABF38;--accent3:#D0DF88;--tag-bg:#F0F8D0;--tag-text:#586010;--shadow:rgba(30,32,8,.08)}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Util ── */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ── Login ── */
+.login-wrap{height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg2)}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:48px 40px;width:400px;max-width:calc(100vw - 32px);box-shadow:0 8px 40px var(--shadow)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.login-logo-icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.login-logo-text{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text)}
+.login-title{font-size:22px;font-weight:600;color:var(--text);margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.login-field input{width:100%;height:42px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;outline:none;transition:.15s}
+.login-field input:focus{border-color:var(--accent);background:var(--surface)}
+.btn-primary{width:100%;height:44px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;transition:.15s}
+.btn-primary:hover{filter:brightness(1.08)}
+.login-divider{text-align:center;font-size:12px;color:var(--text3);margin:16px 0;position:relative}
+.login-divider::before,.login-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.login-divider::before{left:0}.login-divider::after{right:0}
+.login-social{display:flex;gap:10px;margin-bottom:20px}
+.btn-social{flex:1;height:40px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.btn-social:hover{background:var(--bg)}
+.login-footer{text-align:center;font-size:12px;color:var(--text3)}
+.login-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+
+/* ── Onboarding ── */
+.onboard-wrap{height:100vh;display:flex;background:var(--bg2)}
+.onboard-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:64px 56px;background:var(--bg)}
+.onboard-badge{display:inline-flex;align-items:center;gap:6px;background:var(--tag-bg);color:var(--tag-text);font-size:11px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:24px}
+.onboard-title{font-family:'Playfair Display',serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.2;margin-bottom:16px}
+.onboard-desc{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:36px;max-width:400px}
+.onboard-btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 28px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;transition:.15s}
+.onboard-btn:hover{filter:brightness(1.08)}
+.onboard-right{flex:1;display:flex;align-items:center;justify-content:center;padding:48px;background:var(--bg2)}
+.onboard-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:400px;width:100%}
+.onboard-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 2px 12px var(--shadow)}
+.onboard-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.onboard-card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.onboard-card-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* ── Home / Layout ── */
+.app-layout{height:100vh;display:flex;background:var(--bg2)}
+.sidebar{background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width .2s}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.sidebar-logo-text{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden}
+.sidebar-nav{padding:12px 10px;flex:1;overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:12px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:.12s;color:var(--text2);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;user-select:none}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--tag-bg);color:var(--tag-text)}
+.nav-item-icon{flex-shrink:0;width:18px;text-align:center;font-size:14px}
+.nav-item-count{margin-left:auto;font-size:11px;background:var(--bg2);color:var(--text3);padding:1px 7px;border-radius:99px;flex-shrink:0}
+.nav-item.active .nav-item-count{background:var(--tag-text);color:#fff}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border)}
+
+/* ── Main content ── */
+.main-content{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.main-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;height:38px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0 12px}
+.search-box input{flex:1;border:none;background:transparent;color:var(--text);font-size:13px;outline:none}
+.search-box input::placeholder{color:var(--text3)}
+.icon-btn{width:36px;height:36px;border:none;border-radius:9px;background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:.12s;flex-shrink:0}
+.icon-btn:hover{background:var(--bg2);color:var(--text)}
+.icon-btn.active{background:var(--tag-bg);color:var(--tag-text)}
+.btn-new{display:flex;align-items:center;gap:6px;height:36px;padding:0 16px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;transition:.12s}
+.btn-new:hover{filter:brightness(1.08)}
+.notes-area{flex:1;overflow-y:auto;padding:20px}
+.notes-empty{text-align:center;padding:80px 20px;color:var(--text3)}
+.notes-empty-icon{font-size:48px;margin-bottom:16px}
+.notes-empty h3{font-size:16px;color:var(--text2);margin-bottom:8px}
+
+/* ── Note Cards ── */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.notes-list{display:flex;flex-direction:column;gap:8px}
+.note-card-grid{border-radius:16px;padding:16px;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;border:1px solid transparent}
+.note-card-grid:hover{transform:translateY(-3px);box-shadow:0 8px 24px var(--shadow)}
+.note-card-grid .pin-badge{position:absolute;top:10px;right:10px;font-size:11px;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 8px;color:var(--text2)}
+.note-card-grid .card-title{font-family:'Playfair Display',serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.3}
+.note-card-grid .card-preview{font-size:12px;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+.note-card-grid .card-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.note-card-list{display:flex;align-items:center;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.note-card-list:hover{transform:translateY(-1px);box-shadow:0 4px 16px var(--shadow)}
+.note-card-list .list-accent{width:4px;align-self:stretch;flex-shrink:0}
+.note-card-list .list-body{flex:1;padding:12px 14px;min-width:0}
+.note-card-list .list-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.note-card-list .card-title{font-size:14px;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-card-list .card-date{font-size:11px;color:var(--text3);flex-shrink:0}
+.note-card-list .card-preview{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11px;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:99px;font-weight:500}
+
+/* ── Editor ── */
+.editor-layout{height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.editor-toolbar{display:flex;align-items:center;gap:4px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;flex-wrap:wrap}
+.editor-toolbar .sep{width:1px;height:20px;background:var(--border);margin:0 4px;flex-shrink:0}
+.tb-btn{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:none;border-radius:8px;background:transparent;color:var(--text2);font-size:13px;font-weight:500;transition:.12s;white-space:nowrap}
+.tb-btn:hover{background:var(--bg2);color:var(--text)}
+.tb-btn.active{background:var(--tag-bg);color:var(--tag-text)}
+.tb-btn.icon-only{padding:0;width:32px;justify-content:center}
+.tb-btn.accent{background:var(--accent);color:#fff}
+.tb-btn.accent:hover{filter:brightness(1.08)}
+.tb-btn.saved{background:#4CAF50;color:#fff}
+.translate-wrap{position:relative}
+.translate-pop{position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px var(--shadow);z-index:100;min-width:200px;overflow:hidden}
+.translate-pop-title{font-size:11px;font-weight:600;color:var(--text3);padding:10px 14px 6px;letter-spacing:.04em;text-transform:uppercase}
+.translate-lang{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:13px;color:var(--text);transition:.1s}
+.translate-lang:hover{background:var(--bg2)}
+.translate-lang .flag{font-size:16px}
+.translate-banner{background:var(--tag-bg);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;gap:12px;flex-shrink:0}
+.translate-banner-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.translate-banner-lang{font-size:12px;font-weight:600;color:var(--tag-text)}
+.translate-banner-text{font-size:13px;color:var(--text);line-height:1.6}
+.translate-banner-close{margin-left:auto;align-self:flex-start;flex-shrink:0;border:none;background:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+.editor-body{flex:1;display:flex;overflow:hidden}
+.editor-main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.editor-area{flex:1;padding:24px 32px;overflow-y:auto}
+.editor-textarea{width:100%;height:100%;border:none;background:transparent;color:var(--text);font-size:var(--editor-font,15px);line-height:1.8;outline:none;resize:none}
+.editor-preview{color:var(--text);font-size:var(--editor-font,15px);line-height:1.8}
+.editor-preview h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;margin-bottom:12px;color:var(--text)}
+.editor-preview h2{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:10px;margin-top:20px;color:var(--text)}
+.editor-preview h3{font-size:16px;font-weight:600;margin-bottom:8px;margin-top:16px;color:var(--text)}
+.editor-preview p{margin-bottom:10px}
+.editor-preview strong{font-weight:600}
+.editor-preview em{font-style:italic}
+.editor-preview ul,.editor-preview ol{padding-left:20px;margin-bottom:10px}
+.editor-preview li{margin-bottom:4px}
+.editor-preview input[type=checkbox]{margin-right:6px;accent-color:var(--accent)}
+.editor-preview hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+.editor-preview code{background:var(--bg2);padding:2px 6px;border-radius:4px;font-size:.9em}
+.editor-statusbar{padding:8px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;font-size:11px;color:var(--text3);background:var(--surface);flex-shrink:0}
+.statusbar-dot{color:var(--accent)}
+
+/* ── AI Panel ── */
+.ai-panel{width:340px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;flex-shrink:0}
+.ai-panel-hd{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ai-panel-title{font-size:14px;font-weight:600;color:var(--text);flex:1}
+.ai-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 12px;gap:4px;flex-shrink:0}
+.ai-tab{flex:1;height:40px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.12s;margin-bottom:-1px}
+.ai-tab:hover{color:var(--text)}
+.ai-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.ai-tab-icon{font-size:16px}
+.ai-body{flex:1;overflow-y:auto;padding:16px}
+.ai-action-btn{width:100%;height:40px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:.12s;margin-bottom:14px}
+.ai-action-btn:hover{filter:brightness(1.08)}
+.ai-action-btn:disabled{opacity:.6}
+.ai-result{background:var(--bg2);border-radius:10px;padding:14px;font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap}
+.ai-result-label{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.ai-select{width:100%;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;padding:0 10px;outline:none;margin-bottom:10px}
+.ai-translate-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ai-translate-row label{font-size:12px;color:var(--text2);flex-shrink:0;min-width:60px}
+.ai-translate-row select{flex:1;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;padding:0 8px;outline:none}
+.voice-center{display:flex;flex-direction:column;align-items:center;padding:24px 0}
+.voice-btn{width:80px;height:80px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;transition:.15s;margin-bottom:16px}
+.voice-btn.recording{background:var(--accent2);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,130,122,.4)}50%{box-shadow:0 0 0 12px rgba(196,130,122,0)}}
+.voice-waves{display:flex;align-items:center;gap:3px;height:40px;margin-bottom:12px}
+.voice-wave{width:4px;border-radius:2px;background:var(--accent);animation:wave 1s ease-in-out infinite}
+@keyframes wave{0%,100%{height:8px}50%{height:32px}}
+.voice-status{font-size:13px;color:var(--text2);text-align:center}
+.chat-history{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-height:240px;overflow-y:auto}
+.chat-msg{max-width:85%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5}
+.chat-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.chat-msg.ai{align-self:flex-start;background:var(--bg2);color:var(--text);border-bottom-left-radius:4px}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;padding:0 10px;outline:none}
+.chat-send{height:36px;padding:0 14px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600}
+.chat-send:disabled{opacity:.5}
+.ai-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ai-tag-pill{background:var(--tag-bg);color:var(--tag-text);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:.12s}
+.ai-tag-pill:hover{filter:brightness(.95)}
+.ai-loading{text-align:center;padding:24px;color:var(--text3);font-size:13px}
+.ai-loading .spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Settings Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:520px;max-width:100%;max-height:calc(100vh - 40px);overflow-y:auto;box-shadow:0 16px 60px var(--shadow)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-size:16px;font-weight:600;color:var(--text)}
+.modal-close{width:32px;height:32px;border:none;border-radius:8px;background:var(--bg2);color:var(--text2);font-size:18px;display:flex;align-items:center;justify-content:center;line-height:1}
+.modal-body{padding:24px}
+.modal-section{margin-bottom:24px}
+.modal-section-title{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme-btn{padding:12px;border:2px solid var(--border);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;transition:.12s}
+.theme-btn:hover{border-color:var(--text3)}
+.theme-btn.active{border-color:var(--accent)}
+.theme-btn-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.theme-btn-emoji{font-size:18px}
+.theme-btn-name{font-size:13px;font-weight:600;color:var(--text)}
+.theme-btn-desc{font-size:11px;color:var(--text2)}
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-row:last-child{border-bottom:none}
+.notif-info{}
+.notif-label{font-size:14px;font-weight:500;color:var(--text)}
+.notif-desc{font-size:12px;color:var(--text2)}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;border-radius:99px;background:var(--border);transition:.15s;cursor:pointer}
+.toggle input:checked+.toggle-track{background:var(--accent)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.15s;pointer-events:none}
+.toggle input:checked~.toggle-thumb{transform:translateX(18px)}
+.modal-footer{text-align:center;padding:16px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ═══════════════════════════════ CONSTANTS ═══════════════════════════════ */
+
+const SAMPLE_NOTES = [
+  { id:1, title:'Product Sync Meeting', category:'Work', tags:['meeting','product','Q2'], date:'30 เม.ย. 2026', preview:'Discussed Q2 roadmap, user feedback priorities, and sprint planning. Key decisions made around feature prioritization.', pinned:true, color:'#EDF4EC' },
+  { id:2, title:'Travel Ideas: Japan', category:'Personal', tags:['travel','japan','2026'], date:'29 เม.ย. 2026', preview:'Kyoto temples in autumn, Osaka street food tour, Mt. Fuji day trip from Tokyo. Budget approximately ฿80,000.', pinned:false, color:'#FEF3E2' },
+  { id:3, title:'Recipe: Mango Sticky Rice', category:'Food', tags:['recipe','thai','dessert'], date:'28 เม.ย. 2026', preview:'Ingredients: glutinous rice, coconut milk, ripe mangoes, palm sugar, salt. Soak rice 4 hours before cooking.', pinned:false, color:'#F5F0FF' },
+  { id:4, title:'Q2 OKRs', category:'Work', tags:['okr','goals','quarterly'], date:'27 เม.ย. 2026', preview:'Objective: Grow active users by 40%. Key Results: Launch 3 new features, Reduce churn to <5%, NPS above 60.', pinned:true, color:'#E8F4FD' },
+  { id:5, title:'Book Summary: Atomic Habits', category:'Learning', tags:['book','habits','self-improvement'], date:'26 เม.ย. 2026', preview:'The 1% rule: tiny improvements compound over time. Focus on systems not goals. Identity-based habits are most durable.', pinned:false, color:'#FFF0F0' },
+  { id:6, title:'Project Ideas 2026', category:'Personal', tags:['ideas','projects','startup'], date:'25 เม.ย. 2026', preview:'1. AI note organizer app, 2. Local food delivery aggregator, 3. Online Thai language tutoring platform.', pinned:false, color:'#F0FFF4' },
+];
+
+const CATEGORIES = [
+  { id:'all', label:'ทุกโน้ต / All Notes', icon:'◈', count:6 },
+  { id:'Work', label:'งาน / Work', icon:'◉', count:2 },
+  { id:'Personal', label:'ส่วนตัว / Personal', icon:'◎', count:2 },
+  { id:'Learning', label:'เรียนรู้ / Learning', icon:'◐', count:1 },
+  { id:'Food', label:'อาหาร / Food', icon:'◑', count:1 },
+];
+
+const EDITOR_CONTENT = `# Product Sync Meeting — Q2 Sprint Planning
+
+**วันที่:** 30 เมษายน 2026 | 10:00–11:30 น.
+**ผู้เข้าร่วม:** ปลาย, แนน, มิ้ว, เต้, โบ
+
+---
+
+## สรุปการประชุม
+
+1. ทบทวน Q2 Roadmap และ user feedback ที่ได้รับ
+2. ตัดสินใจลำดับความสำคัญฟีเจอร์ใหม่
+3. วางแผน sprint ถัดไป 2 สัปดาห์
+
+## Action Items
+
+- [ ] ปลาย — ออกแบบ UI สำหรับ AI panel ใหม่
+- [ ] แนน — ทดสอบ voice-to-text บน iOS 17
+- [ ] มิ้ว — เขียน API spec สำหรับ translation endpoint
+- [ ] เต้ — update user documentation
+- [ ] โบ — setup analytics dashboard
+
+## Notes
+
+> ผู้ใช้ร้องขอฟีเจอร์ export PDF มากที่สุด ควรเพิ่มใน sprint นี้
+
+การแปลภาษาควรรองรับ: ไทย, English, 日本語, 中文, Español
+
+## การประชุมครั้งถัดไป
+
+**วันพุธ** 6 พฤษภาคม 2026 เวลา 10:00 น.
+`;
+
+const ALL_THEMES = [
+  { value:'', label:'🍵 Parchment', desc:'Warm & cozy' },
+  { value:'theme-rose', label:'🌹 Rose', desc:'Soft & romantic' },
+  { value:'theme-slate', label:'🌊 Slate', desc:'Cool & focused' },
+  { value:'theme-forest', label:'🌿 Forest', desc:'Fresh & natural' },
+  { value:'theme-lavender', label:'💜 Lavender', desc:'Calm & dreamy' },
+  { value:'theme-midnight', label:'🌙 Midnight', desc:'Dark & elegant' },
+  { value:'theme-peach', label:'🍑 Peach', desc:'Warm & bright' },
+  { value:'theme-ocean', label:'🐚 Ocean', desc:'Clear & open' },
+  { value:'theme-mocha', label:'☕ Mocha', desc:'Rich & warm dark' },
+  { value:'theme-sakura', label:'🌸 Sakura', desc:'Delicate & pretty' },
+  { value:'theme-lemon', label:'🍋 Lemon', desc:'Fresh & energetic' },
+];
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"theme":"","fontSize":14,"sidebarWidth":220}/*EDITMODE-END*/;
+
+const LANGS = [
+  { code:'th', label:'ไทย', flag:'🇹🇭' },
+  { code:'en', label:'English', flag:'🇬🇧' },
+  { code:'es', label:'Español', flag:'🇪🇸' },
+  { code:'fr', label:'Français', flag:'🇫🇷' },
+  { code:'de', label:'Deutsch', flag:'🇩🇪' },
+  { code:'ja', label:'日本語', flag:'🇯🇵' },
+  { code:'zh', label:'中文', flag:'🇨🇳' },
+  { code:'ko', label:'한국어', flag:'🇰🇷' },
+];
+
+/* ═══════════════════════════════ UTILITIES ═══════════════════════════════ */
+
+function renderMd(text) {
+  return text
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^---$/gm, '<hr/>')
+    .replace(/^> (.+)$/gm, '<blockquote style="border-left:3px solid var(--accent);padding-left:12px;color:var(--text2);font-style:italic">$1</blockquote>')
+    .replace(/^- \[x\] (.+)$/gm, '<li style="list-style:none"><input type="checkbox" checked disabled /> $1</li>')
+    .replace(/^- \[ \] (.+)$/gm, '<li style="list-style:none"><input type="checkbox" disabled /> $1</li>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br/>');
+}
+
+function exportPDF(content, note) {
+  const win = window.open('', '_blank');
+  const html = renderMd(content);
+  win.document.write(`<!DOCTYPE html><html><head>
+<meta charset="UTF-8">
+<title>${note.title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif;max-width:700px;margin:40px auto;color:#2C2416;line-height:1.7;padding:0 20px}
+  h1{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:8px}
+  h2{font-family:'Playfair Display',serif;font-size:20px;margin:24px 0 8px}
+  .meta{color:#7A6E5F;font-size:13px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #E8E0D0}
+  .tag{background:#EDF4EC;color:#4A7A47;padding:2px 8px;border-radius:99px;font-size:12px;margin-right:4px}
+  .footer{margin-top:48px;padding-top:12px;border-top:1px solid #E8E0D0;font-size:12px;color:#B0A090;text-align:center}
+  @media print{body{margin:20px}}
+</style>
+</head><body>
+<h1>${note.title}</h1>
+<div class="meta">
+  📁 ${note.category} &nbsp;·&nbsp; 📅 ${note.date}
+  <br/><div style="margin-top:6px">${(note.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join('')}</div>
+</div>
+<div>${html}</div>
+<div class="footer">Exported from Smart Note · ${new Date().toLocaleDateString('th-TH')}</div>
+</body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 600);
+}
+
+async function aiComplete(prompt) {
+  if (window.claude?.complete) {
+    return await window.claude.complete(prompt);
+  }
+  // Graceful mock when claude API not available
+  await new Promise(r => setTimeout(r, 900));
+  return '(ตัวอย่าง) ผลลัพธ์จาก AI — ในการใช้งานจริงกรุณาเชื่อมต่อ Claude API';
+}
+
+async function aiChat(messages) {
+  if (window.claude?.complete) {
+    return await window.claude.complete({ messages });
+  }
+  await new Promise(r => setTimeout(r, 700));
+  const last = messages[messages.length - 1]?.content || '';
+  return `ขอบคุณที่ถามครับ! (Mock) คำถามของคุณคือ: "${last}" — ในการใช้งานจริงกรุณาเชื่อมต่อ Claude API`;
+}
+
+/* ═══════════════════════════════ COMPONENTS ═══════════════════════════════ */
+
+/* ── Login Screen ── */
+function LoginScreen({ onLogin }) {
+  const [step, setStep] = useState('login');
+  const [email, setEmail] = useState('');
+  const [pass, setPass] = useState('');
+
+  if (step === 'onboard') return <OnboardScreen onDone={onLogin} />;
+
+  return (
+    <div className="login-wrap">
+      <div className="login-card">
+        <div className="login-logo">
+          <div className="login-logo-icon">📝</div>
+          <span className="login-logo-text">Smart Note</span>
+        </div>
+        <h2 className="login-title">ยินดีต้อนรับ!</h2>
+        <p className="login-sub">เข้าสู่ระบบเพื่อเริ่มใช้งาน · Sign in to continue</p>
+        <div className="login-field">
+          <label>อีเมล / Email</label>
+          <input type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+        </div>
+        <div className="login-field">
+          <label>รหัสผ่าน / Password</label>
+          <input type="password" placeholder="••••••••" value={pass} onChange={e => setPass(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && setStep('onboard')} />
+        </div>
+        <button className="btn-primary" style={{marginBottom:12}} onClick={() => setStep('onboard')}>เข้าสู่ระบบ / Sign In</button>
+        <div style={{textAlign:'right',marginBottom:16,marginTop:-4}}>
+          <a href="#" style={{fontSize:12,color:'var(--accent)',textDecoration:'none'}}>ลืมรหัสผ่าน?</a>
+        </div>
+        <div className="login-divider">หรือ / or</div>
+        <div className="login-social">
+          <button className="btn-social">🔵 Google</button>
+          <button className="btn-social">🍎 Apple</button>
+        </div>
+        <p className="login-footer">ยังไม่มีบัญชี? <a href="#">สมัครสมาชิก</a></p>
+      </div>
+    </div>
+  );
+}
+
+function OnboardScreen({ onDone }) {
+  const features = [
+    { icon:'🤖', bg:'#EDF4EC', title:'AI Summary', desc:'สรุปโน้ตอัตโนมัติด้วย Claude AI' },
+    { icon:'🎤', bg:'#FEF3E2', title:'Voice-to-Text', desc:'อัดเสียงและแปลงเป็นข้อความ' },
+    { icon:'🌐', bg:'#F0F8FC', title:'Translation', desc:'แปลภาษาได้ 8 ภาษาทันที' },
+    { icon:'🔍', bg:'#F5F0FF', title:'Smart Search', desc:'ค้นหาโน้ตได้อย่างรวดเร็ว' },
+  ];
+  return (
+    <div className="onboard-wrap">
+      <div className="onboard-left">
+        <div className="onboard-badge">✨ New — Smart Note v1.0</div>
+        <h1 className="onboard-title">จัดระเบียบความคิด<br/>ด้วย AI อัจฉริยะ</h1>
+        <p className="onboard-desc">
+          Smart Note ช่วยให้คุณจดบันทึก จัดหมวดหมู่ และสรุปข้อมูลด้วย AI
+          รองรับการแปลภาษา บันทึกเสียง และทำงานร่วมกันได้
+        </p>
+        <button className="onboard-btn" onClick={onDone}>
+          เริ่มต้นใช้งาน →
+        </button>
+      </div>
+      <div className="onboard-right">
+        <div className="onboard-cards">
+          {features.map(f => (
+            <div key={f.title} className="onboard-card">
+              <div className="onboard-card-icon" style={{background:f.bg}}>{f.icon}</div>
+              <div className="onboard-card-title">{f.title}</div>
+              <div className="onboard-card-desc">{f.desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Note Card ── */
+function NoteCard({ note, onClick, viewMode }) {
+  if (viewMode === 'grid') {
+    return (
+      <div className="note-card-grid" style={{background:note.color, borderColor:'transparent'}} onClick={onClick}>
+        {note.pinned && <span className="pin-badge">📌 Pinned</span>}
+        <div className="card-title">{note.title}</div>
+        <div className="card-preview">{note.preview}</div>
+        <div className="card-footer">
+          <div className="card-tags">
+            {note.tags.slice(0,2).map(t => <span key={t} className="tag">#{t}</span>)}
+          </div>
+          <span style={{fontSize:11,color:'var(--text3)'}}>{note.date}</span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="note-card-list" onClick={onClick}>
+      <div className="list-accent" style={{background:note.color}} />
+      <div className="list-body">
+        <div className="list-top">
+          <span className="card-title">{note.title}</span>
+          {note.pinned && <span style={{fontSize:11,color:'var(--text3)'}}>📌</span>}
+          <span className="card-date">{note.date}</span>
+        </div>
+        <div className="card-preview">{note.preview}</div>
+        <div className="card-tags">
+          {note.tags.slice(0,3).map(t => <span key={t} className="tag">#{t}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── AI Panel ── */
+function AIPanel({ note, onClose }) {
+  const [tab, setTab] = useState('summarize');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState('');
+  const [chatMsg, setChatMsg] = useState('');
+  const [chatHistory, setChatHistory] = useState([
+    { role:'ai', text:'สวัสดีครับ! ฉันคือ AI Assistant 🤖 ถามฉันเกี่ยวกับโน้ตนี้ได้เลย' }
+  ]);
+  const [recording, setRecording] = useState(false);
+  const [voiceText, setVoiceText] = useState('');
+  const [sourceLang, setSourceLang] = useState('th');
+  const [targetLang, setTargetLang] = useState('en');
+  const chatEndRef = useRef(null);
+
+  useEffect(() => { chatEndRef.current?.scrollIntoView({behavior:'smooth'}); }, [chatHistory]);
+
+  const tabs = [
+    { id:'summarize', icon:'✨', label:'สรุป' },
+    { id:'translate', icon:'🌐', label:'แปล' },
+    { id:'voice', icon:'🎤', label:'เสียง' },
+    { id:'chat', icon:'💬', label:'แชท' },
+    { id:'tags', icon:'🏷️', label:'แท็ก' },
+  ];
+
+  const doSummarize = async () => {
+    setLoading(true); setResult('');
+    const r = await aiComplete(`สรุปโน้ตนี้เป็นภาษาไทยและอังกฤษ:\n\n${note.content || EDITOR_CONTENT}`);
+    setResult(r); setLoading(false);
+  };
+
+  const doTranslate = async () => {
+    setLoading(true); setResult('');
+    const langMap = { th:'Thai', en:'English', es:'Spanish', fr:'French', de:'German', ja:'Japanese', zh:'Chinese', ko:'Korean' };
+    const r = await aiComplete(`แปลข้อความต่อไปนี้จาก ${langMap[sourceLang]} เป็น ${langMap[targetLang]}:\n\n${note.content || EDITOR_CONTENT}`);
+    setResult(r); setLoading(false);
+  };
+
+  const doTags = async () => {
+    setLoading(true); setResult('');
+    const r = await aiComplete(`แนะนำ hashtag ที่เหมาะสมสำหรับโน้ตนี้ (5-8 แท็ก ตอบแค่แท็กคั่นด้วยจุลภาค ไม่ต้องมี #):\n\n${note.title}\n${note.preview}`);
+    setResult(r); setLoading(false);
+  };
+
+  const sendChat = async () => {
+    if (!chatMsg.trim()) return;
+    const userMsg = chatMsg.trim();
+    setChatMsg('');
+    setChatHistory(h => [...h, { role:'user', text:userMsg }]);
+    const messages = [
+      { role:'user', content:`Context (note): ${note.title} - ${note.preview}\n\nQuestion: ${userMsg}` }
+    ];
+    const r = await aiChat(messages);
+    setChatHistory(h => [...h, { role:'ai', text:r }]);
+  };
+
+  const toggleRecording = () => {
+    if (recording) {
+      setRecording(false);
+      setVoiceText('บันทึกเสียงเรียบร้อย — ฟีเจอร์นี้ต้องการ microphone permission ในการใช้งานจริง');
+    } else {
+      setRecording(true);
+      setVoiceText('');
+    }
+  };
+
+  const waveDelays = Array.from({length:10}, (_,i) => i * 0.1);
+
+  return (
+    <div className="ai-panel">
+      <div className="ai-panel-hd">
+        <span style={{fontSize:18}}>🤖</span>
+        <span className="ai-panel-title">AI Assistant</span>
+        <button className="icon-btn" onClick={onClose} style={{fontSize:18}}>✕</button>
+      </div>
+      <div className="ai-tabs">
+        {tabs.map(t => (
+          <button key={t.id} className={`ai-tab${tab===t.id?' active':''}`} onClick={() => { setTab(t.id); setResult(''); }}>
+            <span className="ai-tab-icon">{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ai-body">
+        {tab === 'summarize' && (
+          <>
+            <button className="ai-action-btn" onClick={doSummarize} disabled={loading}>
+              {loading ? '⏳ กำลังสรุป...' : '✨ สรุปอัตโนมัติ'}
+            </button>
+            {loading && <div className="ai-loading"><div className="spinner"/><div>AI กำลังประมวลผล...</div></div>}
+            {result && <><div className="ai-result-label">ผลลัพธ์</div><div className="ai-result">{result}</div></>}
+          </>
+        )}
+        {tab === 'translate' && (
+          <>
+            <div className="ai-translate-row">
+              <label>จาก</label>
+              <select value={sourceLang} onChange={e => setSourceLang(e.target.value)}>
+                {LANGS.map(l => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
+              </select>
+            </div>
+            <div className="ai-translate-row">
+              <label>เป็น</label>
+              <select value={targetLang} onChange={e => setTargetLang(e.target.value)}>
+                {LANGS.map(l => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
+              </select>
+            </div>
+            <button className="ai-action-btn" onClick={doTranslate} disabled={loading}>
+              {loading ? '⏳ กำลังแปล...' : '🌐 แปลทันที'}
+            </button>
+            {loading && <div className="ai-loading"><div className="spinner"/><div>กำลังแปล...</div></div>}
+            {result && <><div className="ai-result-label">ผลการแปล</div><div className="ai-result">{result}</div></>}
+          </>
+        )}
+        {tab === 'voice' && (
+          <div className="voice-center">
+            {recording && (
+              <div className="voice-waves">
+                {waveDelays.map((d,i) => (
+                  <div key={i} className="voice-wave" style={{animationDelay:`${d}s`, height:8 + (i%3)*10}}/>
+                ))}
+              </div>
+            )}
+            <button className={`voice-btn${recording?' recording':''}`} onClick={toggleRecording}>
+              {recording ? '⏹' : '🎤'}
+            </button>
+            <div className="voice-status">
+              {recording ? '🔴 กำลังบันทึก... แตะเพื่อหยุด' : 'แตะเพื่อเริ่มบันทึกเสียง'}
+            </div>
+            {voiceText && <div className="ai-result" style={{marginTop:16,width:'100%'}}>{voiceText}</div>}
+          </div>
+        )}
+        {tab === 'chat' && (
+          <>
+            <div className="chat-history">
+              {chatHistory.map((m,i) => (
+                <div key={i} className={`chat-msg ${m.role}`}>{m.text}</div>
+              ))}
+              <div ref={chatEndRef}/>
+            </div>
+            <div className="chat-input-row">
+              <input className="chat-input" placeholder="ถามเกี่ยวกับโน้ตนี้..." value={chatMsg}
+                onChange={e => setChatMsg(e.target.value)}
+                onKeyDown={e => e.key==='Enter' && !e.shiftKey && sendChat()} />
+              <button className="chat-send" onClick={sendChat} disabled={!chatMsg.trim()}>ส่ง</button>
+            </div>
+          </>
+        )}
+        {tab === 'tags' && (
+          <>
+            <button className="ai-action-btn" onClick={doTags} disabled={loading}>
+              {loading ? '⏳ กำลังแนะนำ...' : '🏷️ แนะนำแท็กอัตโนมัติ'}
+            </button>
+            {loading && <div className="ai-loading"><div className="spinner"/><div>AI กำลังวิเคราะห์...</div></div>}
+            {result && (
+              <>
+                <div className="ai-result-label">แท็กแนะนำ</div>
+                <div className="ai-tags">
+                  {result.split(',').map(t => t.trim()).filter(Boolean).map(t => (
+                    <button key={t} className="ai-tag-pill">#{t}</button>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Settings Modal ── */
+function SettingsModal({ onClose, theme, setTheme }) {
+  const [notifs, setNotifs] = useState({ reminders:true, sync:true, collab:false });
+
+  return (
+    <div className="modal-overlay" onClick={e => e.target===e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-hd">
+          <span className="modal-title">การตั้งค่า / Settings</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="modal-section">
+            <div className="modal-section-title">ธีม / Visual Theme</div>
+            <div className="theme-grid">
+              {ALL_THEMES.map(t => (
+                <button key={t.value} className={`theme-btn${theme===t.value?' active':''}`}
+                  onClick={() => setTheme(t.value)}>
+                  <div className="theme-btn-top">
+                    <span className="theme-btn-emoji">{t.label.split(' ')[0]}</span>
+                    <span className="theme-btn-name">{t.label.slice(t.label.indexOf(' ')+1)}</span>
+                  </div>
+                  <div className="theme-btn-desc">{t.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="modal-section">
+            <div className="modal-section-title">การแจ้งเตือน / Notifications</div>
+            {[
+              { key:'reminders', label:'การแจ้งเตือน', desc:'Reminders for notes with due dates' },
+              { key:'sync', label:'Cloud Sync', desc:'Sync notes across all your devices' },
+              { key:'collab', label:'Collaboration', desc:'Notify when others edit shared notes' },
+            ].map(n => (
+              <div key={n.key} className="notif-row">
+                <div className="notif-info">
+                  <div className="notif-label">{n.label}</div>
+                  <div className="notif-desc">{n.desc}</div>
+                </div>
+                <label className="toggle">
+                  <input type="checkbox" checked={notifs[n.key]} onChange={e => setNotifs(p => ({...p, [n.key]:e.target.checked}))} />
+                  <div className="toggle-track"/>
+                  <div className="toggle-thumb"/>
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="modal-footer">Smart Note v1.0 · Made with ♥ using Claude AI</div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Note Editor ── */
+function NoteEditor({ note, onBack }) {
+  const [content, setContent] = useState(EDITOR_CONTENT);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [showMd, setShowMd] = useState(false);
+  const [showTranslatePop, setShowTranslatePop] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translateResult, setTranslateResult] = useState(null);
+  const textareaRef = useRef(null);
+  const translateWrapRef = useRef(null);
+
+  const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
+  const charCount = content.length;
+  const lineCount = content.split('\n').length;
+
+  useEffect(() => {
+    const handler = e => {
+      if (translateWrapRef.current && !translateWrapRef.current.contains(e.target)) {
+        setShowTranslatePop(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const doSave = () => {
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const insertFormat = (prefix, suffix='') => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = content.slice(start, end);
+    const newContent = content.slice(0, start) + prefix + sel + suffix + content.slice(end);
+    setContent(newContent);
+    setTimeout(() => {
+      ta.selectionStart = start + prefix.length;
+      ta.selectionEnd = end + prefix.length;
+      ta.focus();
+    }, 0);
+  };
+
+  const doTranslate = async (lang) => {
+    setShowTranslatePop(false);
+    setTranslating(true);
+    setTranslateResult(null);
+    const langMap = { th:'Thai', en:'English', es:'Spanish', fr:'French', de:'German', ja:'Japanese', zh:'Chinese', ko:'Korean' };
+    const r = await aiComplete(`แปลข้อความต่อไปนี้เป็น ${langMap[lang.code]}:\n\n${content.slice(0,1000)}`);
+    setTranslating(false);
+    setTranslateResult({ lang, text: r });
+  };
+
+  return (
+    <div className="editor-layout">
+      {/* Toolbar */}
+      <div className="editor-toolbar">
+        <button className="tb-btn" onClick={onBack}>
+          ← กลับ
+        </button>
+        <div className="sep"/>
+        <button className="tb-btn icon-only" title="Bold" onClick={() => insertFormat('**','**')}>B</button>
+        <button className="tb-btn icon-only" title="Italic" style={{fontStyle:'italic'}} onClick={() => insertFormat('*','*')}>I</button>
+        <button className="tb-btn icon-only" title="Heading 1" onClick={() => insertFormat('# ')}>H1</button>
+        <button className="tb-btn icon-only" title="Heading 2" onClick={() => insertFormat('## ')}>H2</button>
+        <button className="tb-btn icon-only" title="Divider" onClick={() => insertFormat('\n---\n')}>—</button>
+        <div className="sep"/>
+        <button className={`tb-btn${showMd?' active':''}`} onClick={() => setShowMd(v => !v)}>
+          {showMd ? '✏️ แก้ไข' : '👁 Preview'}
+        </button>
+        <div className="sep"/>
+        <button className={`tb-btn${aiOpen?' active':''}`} onClick={() => setAiOpen(v => !v)}>
+          🤖 AI
+        </button>
+        <button className={`tb-btn${saved?' saved':' accent'}`} onClick={doSave}>
+          {saved ? '✓ Saved' : '💾 Save'}
+        </button>
+
+        {/* Translate with dropdown */}
+        <div className="translate-wrap" ref={translateWrapRef}>
+          <button className="tb-btn" onClick={() => setShowTranslatePop(v => !v)}>
+            🌐 แปลภาษา ▾
+          </button>
+          {showTranslatePop && (
+            <div className="translate-pop">
+              <div className="translate-pop-title">เลือกภาษาปลายทาง</div>
+              {LANGS.map(l => (
+                <div key={l.code} className="translate-lang" onClick={() => doTranslate(l)}>
+                  <span className="flag">{l.flag}</span>
+                  <span>{l.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button className="tb-btn" onClick={() => exportPDF(content, note)}>📄 Export PDF</button>
+        <button className="tb-btn icon-only" title="Share">🔗</button>
+      </div>
+
+      {/* Translate result banner */}
+      {(translating || translateResult) && (
+        <div className="translate-banner">
+          <div style={{flex:1}}>
+            <div className="translate-banner-hd">
+              {translating
+                ? <span className="translate-banner-lang">🌐 กำลังแปล...</span>
+                : <><span className="translate-banner-lang">{translateResult.lang.flag} {translateResult.lang.label}</span></>
+              }
+            </div>
+            {!translating && <div className="translate-banner-text">{translateResult.text}</div>}
+          </div>
+          <button className="translate-banner-close" onClick={() => setTranslateResult(null)}>✕</button>
+        </div>
+      )}
+
+      {/* Body */}
+      <div className="editor-body">
+        <div className="editor-main">
+          <div className="editor-area">
+            {showMd
+              ? <div className="editor-preview" dangerouslySetInnerHTML={{__html: renderMd(content)}} />
+              : <textarea
+                  ref={textareaRef}
+                  className="editor-textarea"
+                  value={content}
+                  onChange={e => setContent(e.target.value)}
+                  placeholder="เริ่มพิมพ์โน้ตของคุณ..."
+                  spellCheck={false}
+                />
+            }
+          </div>
+          <div className="editor-statusbar">
+            <span><span className="statusbar-dot">●</span> {lineCount} บรรทัด</span>
+            <span>{wordCount} คำ</span>
+            <span>{charCount} ตัวอักษร</span>
+            <span style={{marginLeft:'auto'}}>✓ Auto Saved · ☁️ Cloud Synced</span>
+          </div>
+        </div>
+        {aiOpen && <AIPanel note={note} onClose={() => setAiOpen(false)} />}
+      </div>
+    </div>
+  );
+}
+
+/* ── Main App ── */
+function App({ t, setTweak }) {
+  const [screen, setScreen] = useState('login');
+  const [selectedNote, setSelectedNote] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [viewMode, setViewMode] = useState('list');
+  const [search, setSearch] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState(t.theme || '');
+
+  // Apply theme
+  useEffect(() => {
+    document.body.className = theme;
+  }, [theme]);
+
+  // Sync tweaks theme → local theme
+  useEffect(() => {
+    setTheme(t.theme || '');
+  }, [t.theme]);
+
+  const handleSetTheme = (cls) => {
+    setTheme(cls);
+    setTweak('theme', cls);
+  };
+
+  const sidebarWidth = t.sidebarWidth || 220;
+  const fontSize = t.fontSize || 14;
+
+  const filteredNotes = SAMPLE_NOTES.filter(n => {
+    const matchCat = activeCategory === 'all' || n.category === activeCategory;
+    const matchSearch = !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.preview.toLowerCase().includes(search.toLowerCase());
+    return matchCat && matchSearch;
+  }).sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+  if (screen === 'login') return <LoginScreen onLogin={() => setScreen('home')} />;
+  if (screen === 'editor' && selectedNote) {
+    return <NoteEditor note={selectedNote} onBack={() => setScreen('home')} />;
+  }
+
+  return (
+    <div className="app-layout" style={{fontSize}}>
+      {/* Sidebar */}
+      <div className="sidebar" style={{width:sidebarWidth}}>
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon">📝</div>
+          {sidebarWidth > 160 && <span className="sidebar-logo-text">Smart Note</span>}
+        </div>
+        <div className="sidebar-nav">
+          <div className="nav-label">หมวดหมู่</div>
+          {CATEGORIES.map(cat => (
+            <div key={cat.id} className={`nav-item${activeCategory===cat.id?' active':''}`}
+              onClick={() => setActiveCategory(cat.id)}>
+              <span className="nav-item-icon">{cat.icon}</span>
+              {sidebarWidth > 160 && <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis'}}>{cat.label}</span>}
+              {sidebarWidth > 160 && <span className="nav-item-count">{cat.count}</span>}
+            </div>
+          ))}
+          <div className="nav-label" style={{marginTop:8}}>จัดการ</div>
+          <div className="nav-item" onClick={() => setShowSettings(true)}>
+            <span className="nav-item-icon">⚙️</span>
+            {sidebarWidth > 160 && <span>การตั้งค่า / Settings</span>}
+          </div>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="main-content">
+        <div className="main-header">
+          <div className="search-box">
+            <span style={{color:'var(--text3)',fontSize:14}}>🔍</span>
+            <input placeholder="ค้นหาโน้ต..." value={search} onChange={e => setSearch(e.target.value)} />
+          </div>
+          <button className={`icon-btn${viewMode==='list'?' active':''}`} onClick={() => setViewMode('list')} title="List view">☰</button>
+          <button className={`icon-btn${viewMode==='grid'?' active':''}`} onClick={() => setViewMode('grid')} title="Grid view">⊞</button>
+          <button className="btn-new" onClick={() => { setSelectedNote(SAMPLE_NOTES[0]); setScreen('editor'); }}>
+            + โน้ตใหม่
+          </button>
+        </div>
+
+        <div className="notes-area">
+          {filteredNotes.length === 0 ? (
+            <div className="notes-empty">
+              <div className="notes-empty-icon">📭</div>
+              <h3>ไม่พบโน้ต</h3>
+              <p>ลองค้นหาด้วยคำอื่น หรือสร้างโน้ตใหม่</p>
+            </div>
+          ) : (
+            <div className={viewMode === 'grid' ? 'notes-grid' : 'notes-list'}>
+              {filteredNotes.map(note => (
+                <NoteCard key={note.id} note={note} viewMode={viewMode}
+                  onClick={() => { setSelectedNote(note); setScreen('editor'); }} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showSettings && (
+        <SettingsModal theme={theme} setTheme={handleSetTheme} onClose={() => setShowSettings(false)} />
+      )}
+    </div>
+  );
+}
+
+/* ── Root (with Tweaks) ── */
+function Root() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <>
+      <App t={t} setTweak={setTweak} />
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Theme" />
+        <TweakSelect label="Theme" value={t.theme}
+          options={ALL_THEMES.map(th => ({ value: th.value, label: th.label }))}
+          onChange={v => setTweak('theme', v)} />
+        <TweakSection label="Typography" />
+        <TweakSlider label="Font size" value={t.fontSize} min={11} max={20} unit="px"
+          onChange={v => setTweak('fontSize', v)} />
+        <TweakSection label="Layout" />
+        <TweakSlider label="Sidebar width" value={t.sidebarWidth} min={60} max={300} unit="px"
+          onChange={v => setTweak('sidebarWidth', v)} />
+      </TweaksPanel>
+    </>
+  );
+}
+
+/* ═══════════════════════════════ TWEAKS PANEL ═══════════════════════════════ */
+// Inline tweaks-panel.jsx source (Babel will compile this)
+
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    background:rgba(250,249,247,.92);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-field{appearance:none;width:100%;height:26px;padding:0 8px;border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+  select.twk-field{padding-right:22px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");background-repeat:no-repeat;background-position:right 8px center}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = useState(defaults);
+  const setTweak = useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
+      ? keyOrEdits : { [keyOrEdits]: val };
+    setValues(prev => ({ ...prev, ...edits }));
+    window.parent?.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', children }) {
+  const [open, setOpen] = useState(false);
+  const dragRef = useRef(null);
+  const offsetRef = useRef({ x: 16, y: 16 });
+  const PAD = 16;
+
+  const clampToViewport = useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    offsetRef.current = {
+      x: Math.min(Math.max(PAD, window.innerWidth - w - PAD), Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(Math.max(PAD, window.innerHeight - h - PAD), Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(clampToViewport) : null;
+    ro?.observe(document.documentElement);
+    return () => ro?.disconnect();
+  }, [open, clampToViewport]);
+
+  useEffect(() => {
+    const onMsg = e => {
+      const type = e?.data?.type;
+      if (type === '__activate_edit_mode') setOpen(true);
+      else if (type === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent?.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    window.parent?.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  };
+
+  const onDragStart = e => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = ev => {
+      offsetRef.current = { x: startRight-(ev.clientX-sx), y: startBottom-(ev.clientY-sy) };
+      clampToViewport();
+    };
+    const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" style={{right:offsetRef.current.x, bottom:offsetRef.current.y}}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" onMouseDown={e=>e.stopPropagation()} onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">{children}</div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ label }) {
+  return <div className="twk-sect">{label}</div>;
+}
+
+function TweakRow({ label, value, children, inline=false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl">
+        <span>{label}</span>
+        {value != null && <span className="twk-val">{value}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TweakSlider({ label, value, min=0, max=100, step=1, unit='', onChange }) {
+  return (
+    <TweakRow label={label} value={`${value}${unit}`}>
+      <input type="range" className="twk-slider" min={min} max={max} step={step}
+        value={value} onChange={e => onChange(Number(e.target.value))} />
+    </TweakRow>
+  );
+}
+
+function TweakSelect({ label, value, options, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <select className="twk-field" value={value} onChange={e => onChange(e.target.value)}>
+        {options.map(o => {
+          const v = typeof o === 'object' ? o.value : o;
+          const l = typeof o === 'object' ? o.label : o;
+          return <option key={v} value={v}>{l}</option>;
+        })}
+      </select>
+    </TweakRow>
+  );
+}
+
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value?'1':'0'}
+        role="switch" aria-checked={!!value} onClick={() => onChange(!value)}><i/></button>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════ MOUNT ═══════════════════════════════ */
+function mount() {
+  if (!window.__smartNoteRoot) {
+    window.__smartNoteRoot = ReactDOM.createRoot(document.getElementById('root'));
+  }
+  window.__smartNoteRoot.render(<Root />);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mount);
+} else {
+  mount();
+}
+</script>
+</body>
+</html>
